@@ -2,90 +2,368 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <title>Калькулятор</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ассистент Учителя</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f8f9fa; }
-    .container { max-width: 320px; margin: 60px auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 28px; }
-    h1 { text-align: center; color: #2c3e50; }
-    .calculator { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .calculator input[type="text"] {
-      grid-column: span 4;
-      font-size: 1.5em;
-      padding: 8px;
-      margin-bottom: 12px;
-      text-align: right;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      background: #f1f3f4;
+    :root {
+      color-scheme: light dark;
+      --bg: #f2f5f9;
+      --card: #ffffff;
+      --accent: #2f80ed;
+      --accent-dark: #1c5fb8;
+      --text: #2d3436;
+      --subtle: #6c7a89;
+      --teacher: #fdf2e9;
+      --bot: #ecf4ff;
     }
-    .calculator button {
-      font-size: 1.2em;
-      padding: 12px 0;
-      background: #0077cc;
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #dae6ff 0%, #f8f9fb 100%);
+      margin: 0;
+      padding: 32px 12px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      background: var(--card);
+      width: min(900px, 100%);
+      border-radius: 28px;
+      box-shadow: 0 20px 45px rgba(34, 60, 80, 0.16);
+      display: grid;
+      gap: 0;
+      overflow: hidden;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+
+    .intro {
+      padding: 36px 42px;
+      background: linear-gradient(165deg, rgba(47, 128, 237, 0.9), rgba(118, 75, 162, 0.85));
+      color: #fff;
+    }
+
+    .intro h1 {
+      margin-top: 0;
+      font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+    }
+
+    .intro p {
+      line-height: 1.6;
+      margin-bottom: 24px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .highlights {
+      display: grid;
+      gap: 14px;
+      font-size: 0.95rem;
+    }
+
+    .highlights span {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.16);
+      padding: 10px 16px;
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+    }
+
+    .highlights span::before {
+      content: '★';
+      font-size: 1.1rem;
+    }
+
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 32px;
+      gap: 18px;
+    }
+
+    .chat-window {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 12px;
+      display: grid;
+      gap: 12px;
+      max-height: min(420px, 70vh);
+    }
+
+    .message {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      max-width: 85%;
+      line-height: 1.5;
+      box-shadow: 0 8px 18px rgba(31, 41, 55, 0.08);
+    }
+
+    .message.teacher {
+      align-self: flex-end;
+      background: var(--teacher);
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.bot {
+      background: var(--bot);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message small {
+      font-size: 0.75rem;
+      color: var(--subtle);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      max-height: 180px;
+      border-radius: 16px;
+      border: 1px solid #dce3ed;
+      padding: 14px 16px;
+      font-size: 1rem;
+      line-height: 1.5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.25);
+    }
+
+    button[type="submit"] {
+      align-self: flex-end;
+      background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 6px;
+      border-radius: 12px;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.2s ease, transform 0.1s ease;
     }
-    .calculator button:hover { background: #005fa3; }
-    .calculator .operator { background: #f39c12; }
-    .calculator .operator:hover { background: #d35400; }
-    .calculator .equal { background: #27ae60; }
-    .calculator .equal:hover { background: #1e8449; }
-    .calculator .clear { background: #e74c3c; }
-    .calculator .clear:hover { background: #c0392b; }
+
+    button[type="submit"]:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .suggestions button {
+      border: 1px solid rgba(47, 128, 237, 0.35);
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: rgba(47, 128, 237, 0.08);
+      color: var(--accent-dark);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .suggestions button:hover {
+      background: rgba(47, 128, 237, 0.18);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 18px 8px;
+      }
+      .app {
+        border-radius: 18px;
+      }
+      .intro {
+        padding: 28px;
+      }
+      .chat-panel {
+        padding: 24px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Калькулятор</h1>
-    <form class="calculator" onsubmit="return false;">
-      <input type="text" id="display" disabled value="">
-      <button type="button" onclick="press('7')">7</button>
-      <button type="button" onclick="press('8')">8</button>
-      <button type="button" onclick="press('9')">9</button>
-      <button type="button" class="operator" onclick="press('/')">÷</button>
-      <button type="button" onclick="press('4')">4</button>
-      <button type="button" onclick="press('5')">5</button>
-      <button type="button" onclick="press('6')">6</button>
-      <button type="button" class="operator" onclick="press('*')">×</button>
-      <button type="button" onclick="press('1')">1</button>
-      <button type="button" onclick="press('2')">2</button>
-      <button type="button" onclick="press('3')">3</button>
-      <button type="button" class="operator" onclick="press('-')">−</button>
-      <button type="button" onclick="press('0')">0</button>
-      <button type="button" onclick="press('.')">.</button>
-      <button type="button" class="clear" onclick="clearDisplay()">C</button>
-      <button type="button" class="operator" onclick="press('+')">+</button>
-      <button type="button" class="equal" style="grid-column: span 4;" onclick="calculate()">=</button>
-    </form>
+  <div class="app">
+    <aside class="intro">
+      <h1>Ассистент Учителя</h1>
+      <p>
+        Виртуальный помощник, который подскажет идеи для уроков, поможет с организацией
+        занятий и предложит советы по взаимодействию с учениками и родителями.
+      </p>
+      <div class="highlights">
+        <span>Готовые конспекты и идеи активностей</span>
+        <span>Советы по управлению классом</span>
+        <span>Поддержка общения с родителями</span>
+      </div>
+    </aside>
+    <main class="chat-panel">
+      <div class="chat-window" id="chat-window" aria-live="polite"></div>
+      <div class="suggestions" aria-label="Популярные запросы">
+        <button type="button" data-message="Помоги составить план урока по биологии для 7 класса">План урока по биологии</button>
+        <button type="button" data-message="Какие есть идеи активностей для командной работы на уроке литературы?">Активности для литературы</button>
+        <button type="button" data-message="Подскажи, как поддерживать дисциплину в 5 классе">Дисциплина в классе</button>
+        <button type="button" data-message="Нужен пример сообщения родителям об успехах ученика">Сообщение родителям</button>
+      </div>
+      <form id="chat-form">
+        <label for="message" class="sr-only">Введите запрос</label>
+        <textarea id="message" name="message" placeholder="Напишите, какая помощь вам нужна..." required></textarea>
+        <button type="submit">Получить подсказку</button>
+      </form>
+    </main>
   </div>
+
   <script>
-    let display = document.getElementById('display');
-    let current = '';
+    const chatWindow = document.getElementById('chat-window');
+    const form = document.getElementById('chat-form');
+    const textarea = document.getElementById('message');
+    const suggestionButtons = document.querySelectorAll('.suggestions button');
 
-    function press(val) {
-      current += val;
-      display.value = current;
-    }
-
-    function clearDisplay() {
-      current = '';
-      display.value = '';
-    }
-
-    function calculate() {
-      try {
-        let result = eval(current);
-        display.value = result;
-        current = result.toString();
-      } catch (e) {
-        display.value = 'Ошибка';
-        current = '';
+    const knowledgeBase = [
+      {
+        keywords: ['урок', 'конспект', 'план'],
+        replies: [
+          'Структурируйте урок на три части: вовлечение, исследование, подведение итогов. Используйте активные методы — короткие обсуждения в парах и мини-проекты.',
+          'Подготовьте цели урока в формате «смогу объяснить / смогу применить». Для закрепления включите практическую задачу с обратной связью от одноклассников.',
+          'Добавьте мини-опрос в начале урока, чтобы активировать знания класса, и завершите рефлексией: попросите учеников сформулировать один главный вывод.'
+        ]
+      },
+      {
+        keywords: ['биолог', 'природ'],
+        replies: [
+          'Для урока биологии в 7 классе предложите исследование «Как растения адаптируются к среде». Разделите класс на группы, каждая анализирует отдельный фактор среды.',
+          'Используйте цифровые микроскопы или фото-материал. Пусть учащиеся сравнят клеточные структуры растений и животных и представят результаты в виде инфографики.',
+          'Задайте проект «Мини-гербарий»: ученики собирают образцы, фотографируют их и описывают особенности. Итог — защита проектов на стенде класса.'
+        ]
+      },
+      {
+        keywords: ['математ', 'алгебр', 'геометр'],
+        replies: [
+          'Начните урок с математической истории или загадки, связанной с темой. Практическую часть постройте на реальных данных, чтобы показать применение теории.',
+          'Используйте станционное обучение: одна станция — задачник, другая — задания на планшетах, третья — проектное задание. Это поддерживает интерес и работу в группах.',
+          'Для закрепления предложите ученикам составить собственные задачи по теме и обменяться ими для решения. Это развивает метапредметные навыки.'
+        ]
+      },
+      {
+        keywords: ['дисципл', 'поведен', 'класс'],
+        replies: [
+          'Сформулируйте вместе с учениками 3-4 правила класса и повесьте их на видное место. Совместные договорённости повышают ответственность.',
+          'Используйте сигналы внимания, например, «поднимите руку — завершите разговор», и заранее отрепетируйте их с классом.',
+          'Отмечайте положительное поведение конкретными похвалами, чтобы укреплять желаемые привычки. В конце недели проводите короткую рефлексию класса.'
+        ]
+      },
+      {
+        keywords: ['родител', 'сообщени', 'общени', 'обратн'],
+        replies: [
+          'Начните сообщение с позитивного наблюдения об ученике, затем перейдите к теме обсуждения и завершите предложением сотрудничества.',
+          'Используйте формат «факт — влияние — предложение»: описываем ситуацию, объясняем, почему это важно, и предлагаем следующий шаг.',
+          'Назначьте регулярные короткие рассылки с успехами класса. Родителям важно получать конкретные примеры достижений и рекомендаций, как поддержать ребёнка.'
+        ]
+      },
+      {
+        keywords: ['командн', 'групп', 'активност', 'игр'],
+        replies: [
+          'Попробуйте активность «Экспертные группы»: учащиеся изучают подтемы, затем объединяются в новые команды и обучают друг друга.',
+          'Используйте метод «станций»: каждая группа выполняет задание на отдельной станции и передаёт результаты следующей группе для дополнения.',
+          'Организуйте проектный спринт на один урок: ученики выбирают проблему, предлагают решение и презентуют его в формате постера или короткого видео.'
+        ]
       }
+    ];
+
+    function addMessage(text, sender = 'bot') {
+      const wrapper = document.createElement('div');
+      wrapper.className = `message ${sender}`;
+      wrapper.innerHTML = `<div>${text}</div><small>${sender === 'bot' ? 'Ассистент' : 'Вы'}</small>`;
+      chatWindow.appendChild(wrapper);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
     }
+
+    function randomFrom(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function gradeFromMessage(message) {
+      const match = message.match(/(\d+)(?:\s*|-)класс/);
+      return match ? match[1] : null;
+    }
+
+    function generateResponse(message) {
+      const lower = message.toLowerCase();
+      const grade = gradeFromMessage(lower);
+
+      for (const entry of knowledgeBase) {
+        if (entry.keywords.some(keyword => lower.includes(keyword))) {
+          let reply = randomFrom(entry.replies);
+          if (grade) {
+            reply += ` Попробуйте адаптировать задание под ${grade}-й класс, добавив примеры из их повседневной жизни.`;
+          }
+          return reply;
+        }
+      }
+
+      if (lower.includes('спасибо')) {
+        return 'Рада помочь! Если появятся новые вопросы по урокам или общению с родителями — пишите.';
+      }
+
+      return 'Я могу помочь с планированием уроков, дисциплиной, оцениванием и общением с родителями. Опишите ситуацию чуть подробнее, и я предложу конкретные идеи.';
+    }
+
+    function handleMessageSubmit(text) {
+      if (!text.trim()) {
+        return;
+      }
+      addMessage(text, 'teacher');
+      const response = generateResponse(text.trim());
+      setTimeout(() => addMessage(response, 'bot'), 250);
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      handleMessageSubmit(textarea.value);
+      form.reset();
+      textarea.focus();
+    });
+
+    suggestionButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        handleMessageSubmit(button.dataset.message);
+      });
+    });
+
+    addMessage('Здравствуйте! Я — ассистент для учителей. Расскажите, какой урок вы готовите или с какой ситуацией сталкиваетесь.', 'bot');
   </script>
 </body>
 </html>
